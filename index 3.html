@@ -1,0 +1,394 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Terra Rider • งานจัดส่ง</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f3;color:#183b2c;font:16px/1.6 system-ui,sans-serif}header{background:#073f2f;color:white;padding:32px 24px 52px}header>div,main{max-width:980px;margin:auto}header small{letter-spacing:3px;color:#a7e9c3}h1{font-size:34px;line-height:1.2;margin:12px 0}main{padding:0 20px 90px}.summary{background:white;border-radius:24px;padding:22px;margin-top:-28px;box-shadow:0 8px 25px #143c2910;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}.dot{display:inline-block;width:10px;height:10px;background:#94a3b8;border-radius:50%;margin-right:8px}.dot.on{background:#10b981}.tabs{display:flex;gap:8px;margin:28px 0 18px}.tabs button{border:0;border-radius:20px;padding:9px 20px;background:white;font:inherit}.tabs button.selected{background:#143e2f;color:white}.job{background:white;border-radius:22px;padding:22px;margin:14px 0;border:1px solid #dce8df;overflow-wrap:anywhere}.tag{font-size:12px;font-weight:700;background:#dcfce7;color:#166534;border-radius:8px;padding:5px 10px}.job h2{font-size:22px;margin:14px 0 6px}.muted{color:#66796e;font-size:14px}.money{font-weight:800;font-size:23px}.row{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.line{border-top:1px solid #edf2ee;margin-top:14px;padding-top:14px}.empty{text-align:center;padding:50px 20px;color:#62766a;border:1px dashed #b9ccbf;border-radius:20px}.action{border:0;background:#047857;color:white;padding:13px 18px;border-radius:12px;font:700 15px system-ui;cursor:pointer}.secondary{background:#e5eee8;color:#193f2d}.danger{background:#fff1f2;color:#be123c}.action:disabled{opacity:.5}a{color:#047857}#notice{white-space:pre-wrap;overflow-wrap:anywhere;color:#9f1239}#gps-state{margin:6px 0;color:#64748b;font-size:13px}button{touch-action:manipulation}
+</style><style>#connect-enable,#connect-hud{font:600 12px/1.5 system-ui;color:white;background:#14463f;padding:9px 15px;border:0;border-radius:24px;cursor:pointer;box-shadow:0 4px 20px #132a4120}
+#connect-enable{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:45;max-width:72vw}
+#connect-enable.ok{background:#ecfdf5;color:#047857;padding:6px 11px}
+body.has-cart-items #connect-enable{bottom:88px}
+#connect-hud{position:fixed;z-index:3001;top:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;overflow-wrap:anywhere;text-align:center}
+#connect-hud[hidden],#tc-call [hidden]{display:none!important}
+#tc-call{background:#061328cb;z-index:2500;backdrop-filter:blur(14px)}
+#tc-call section{background:radial-gradient(circle at 50% 15%,#19695f,#102337 57%,#090f22);color:white;text-align:center;border:1px solid #ffffff22;padding:clamp(18px,5vh,48px) 16px 28px;border-radius:34px}
+#tc-call .voice-icon{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;margin:16px auto 28px;background:#b0ffdf;color:#10564b;font-size:42px}
+#tc-call.ringing .voice-icon{animation:wavecall 1.65s infinite}
+@keyframes wavecall{0%{box-shadow:0 0 0 0 #7bf7c480}100%{box-shadow:0 0 0 24px #7bf7c400}}
+#tc-order{font-size:13px;color:#98ebd9;letter-spacing:2px}
+#tc-call-title{font-size:27px;margin:9px 0}
+#tc-call-time{min-height:34px;color:#b7d9eb;font-variant-numeric:tabular-nums}
+#tc-call .tc-row{justify-content:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+#tc-call button{background:#ffffff20;color:white;min-height:58px;border-radius:30px;padding:12px 18px}
+#tc-call #tc-hangup{background:#f43856}#tc-call #tc-answer{background:#0ba778}
+#tc-call button[aria-pressed=true]{background:white;color:#0e2535}
+.thread.tc-overlay{z-index:2100;background:#15223b66;backdrop-filter:blur(8px);padding:10px}
+.conversation{background:white;color:#15223b;display:flex;flex-direction:column;width:min(100%,475px);height:min(730px,93dvh);border-radius:26px;overflow:hidden;box-shadow:0 24px 90px #06265940;font:16px/1.55 system-ui}
+.thread-head,.conversation form{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid #edf0f6}
+.thread-head small,.bubble small{display:block;color:#63728d;font-size:11px}
+.chat-icon,.conversation button{background:linear-gradient(125deg,#156cff,#7943ec);border:none;border-radius:50%;display:grid;place-items:center;width:42px;height:42px;flex:none;color:white;cursor:pointer}
+.thread-head button{margin-left:auto;background:#edf3ff;color:#2453cf}
+.thread-log{flex:1;padding:18px;overflow:auto;overscroll-behavior:contain}
+.bubble{width:fit-content;max-width:82%;margin-bottom:14px}
+.bubble div{background:#eff2f7;padding:10px 15px;border-radius:20px 20px 20px 5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.mine{margin-left:auto}.bubble.mine small{text-align:right}
+.bubble.mine div{background:linear-gradient(110deg,#1967eb,#6449ed);color:white;border-radius:20px 20px 5px 20px}
+.thread-warn{color:#be123c;margin:auto 15px}
+.conversation textarea{border:0;border-radius:24px;background:#f0f3f8;flex:1;min-width:0;padding:12px 16px;resize:none;font:inherit}
+#tc-entry{display:none}
+body{background:#f0f4f8;color:#102337;margin:0;font-family:system-ui,sans-serif}
+header{background:radial-gradient(ellipse at 85% 0%,#087b70,transparent 65%),#0c2239;padding:27px 22px 62px}
+header>div,main{max-width:960px}
+header small{font-size:12px;font-weight:800;color:#95f8d6}
+header h1{letter-spacing:-1px;font-size:clamp(26px,5vw,40px)}
+header p{font-size:14px;color:#c6e5ed;margin:0}
+.summary{margin-top:-36px;box-shadow:0 12px 34px #182f4910;padding:19px 22px}
+#rider-name{font-size:19px}#online-label{font-size:13px;color:#617085}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+#stats div{background:white;padding:15px;border-radius:18px;color:#65728c;font-size:13px}
+#stats b{display:block;font-size:clamp(19px,4vw,27px);color:#102337;letter-spacing:-.5px}
+#notice:empty{display:none}#notice{background:#e0f2fe;color:#075985;padding:11px 16px;border-radius:14px}
+#gps-state{flex:1}
+.tabs{margin-top:18px}.tabs button{font-weight:700;flex:1}.tabs button.selected{background:#102337}
+#jobs:not(.empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px}
+.job{box-shadow:0 8px 25px #23314e09;margin:0;padding:22px;border:1px solid #e3e9f3}
+.job h2{margin-bottom:0}.job p{margin:7px 0 12px}.row{align-items:center;gap:10px}
+.job .line.row{display:grid;grid-template-columns:1fr 1fr}
+.action,.job .line a{font:600 14px/1.5 system-ui;padding:12px;border-radius:14px;text-decoration:none;text-align:center}
+.job .line a{background:#e2f8ef}.action{background:#007c65;color:white}
+.action.secondary{background:#edf2fa;color:#1f4469}.danger{background:#fff1f2;color:#b71940}
+.job [data-stage]{grid-column:1/-1;font-size:16px}.money{color:#007c65}
+.job details summary{cursor:pointer;color:#325376;font-weight:600}
+.steps{display:flex;gap:4px;margin:18px 0}.steps i{height:5px;flex:1;border-radius:5px;background:#e4ebf1}.steps .done{background:#0caa82}
+@media(max-width:540px){main{padding:0 12px 90px}.summary .row{width:100%}.summary button{flex:1}#stats div{padding:12px 9px;font-size:12px}.job{padding:17px}}
+</style></head><body><header><div><small>TERRA BITE / RIDER</small><h1>ศูนย์งานจัดส่ง</h1><p>เมื่อรับงาน ระบบจะแชร์พิกัดกับร้านและลูกค้าจนจบงาน</p></div></header><main><section class="summary"><div><strong id="rider-name">ยินดีต้อนรับไรเดอร์</strong><div><span id="online-dot" class="dot"></span><span id="online-label">เข้าสู่ระบบเพื่อรับงาน</span></div></div><div class="row"><button id="account" class="action secondary">สมัคร / เข้าสู่ระบบ</button><button id="online" class="action">เปิดรับงาน</button></div></section><div id="stats"><div>งานปัจจุบัน<b id="waiting">0</b></div><div>ส่งวันนี้<b id="doneCount">0</b></div><div>เก็บสดวันนี้<b id="collected">฿0</b></div></div><p id="notice" role="status"></p><div class="row"><p id="gps-state">แชร์ตำแหน่งเฉพาะงานที่รับแล้ว เมื่อเปิดหน้านี้ไว้</p><button id="gps" class="action secondary">เปิดแชร์ตำแหน่ง</button></div><div class="tabs"><button id="active-tab" class="selected">งานปัจจุบัน</button><button id="history-tab">ประวัติงาน</button></div><div id="jobs" class="empty">เข้าสู่ระบบ แล้วเปิดรับงานเพื่อให้ร้านมองเห็นคุณ</div></main>
+<script>
+(function(){
+const notice=document.getElementById('notice');
+notice.textContent='กำลังโหลดระบบไรเดอร์…';
+window.terraRiderReady=false;
+for(const id of ['account','online','gps','active-tab','history-tab']) document.getElementById(id).onclick=()=>{notice.textContent='ระบบยังโหลดไม่สำเร็จ กรุณาตรวจข้อความแจ้งเตือน แล้วกดรีเฟรช';};
+const fail=text=>{notice.textContent='เปิดระบบไรเดอร์ไม่สำเร็จ: '+text;};
+window.addEventListener('error',e=>{if(e.message)fail(e.message);});
+window.addEventListener('unhandledrejection',e=>fail(e.reason?.message||String(e.reason)));
+setTimeout(()=>{if(!window.terraRiderReady)fail('โหลดระบบนานเกินไป ตรวจการเชื่อมต่ออินเทอร์เน็ตและรีเฟรชหน้าเว็บ');},20000);
+})();
+</script>
+<div id="rtc-error" role="status"></div><script type="module">
+import {getDoc, doc, collection, getDocs, query, where, setDoc, updateDoc, runTransaction, Timestamp, serverTimestamp, deleteField, getFirestore, onSnapshot, addDoc, orderBy, limit} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import {initializeApp, getApps} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+import {getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+function createFreeAPI(firestore,auth,role){
+ const adapt=s=>({id:s.id,exists:s.exists(),data:()=>s.data()});
+ const ref=path=>({raw:doc(firestore,path),path,id:path.split('/').at(-1),get:async()=>adapt(await getDoc(doc(firestore,path))),update:p=>updateDoc(doc(firestore,path),p)});
+ const col=(path,filters=[])=>({doc:id=>{const d=id?doc(firestore,path,id):doc(collection(firestore,path));return ref(d.path);},where:(...f)=>col(path,[...filters,where(...f)]),get:async()=>({docs:(await getDocs(query(collection(firestore,path),...filters))).docs.map(adapt)})});
+ const db={doc:ref,collection:col,runTransaction:fn=>runTransaction(firestore,t=>fn({get:async r=>adapt(await t.get(r.raw)),create:(r,d)=>t.set(r.raw,d),set:(r,d,o)=>o?t.set(r.raw,d,o):t.set(r.raw,d),update:(r,d)=>t.update(r.raw,d),delete:r=>t.delete(r.raw)}))};
+ const FieldValue={delete:deleteField},exports={};
+ const fail=message=>{throw Error(message);};
+ const canTransition=(a,b)=>({assigned:['accepted','rejected'],accepted:['picked_up'],picked_up:['delivered']}[a]||[]).includes(b);
+ const isAvailable=(r,ms)=>r?.approved===true&&r.online===true&&r.availability==='available'&&!r.activeOrderId&&ms-(r.lastSeen?.toMillis()||0)<135000;
+ const orderStatus=s=>({assigned:'รอไรเดอร์มารับ',accepted:'รอไรเดอร์มารับ',rejected:'รอไรเดอร์มารับ',picked_up:'กำลังจัดส่ง',delivered:'เสร็จสิ้น'})[s];
+const uid=r=>r.auth?.uid||fail('กรุณาเข้าสู่ระบบ','unauthenticated');
+const staff=r=>{uid(r);if(r.auth.token.terraStaff!==true)fail('บัญชีนี้ยังไม่มีสิทธิ์ร้านค้า','permission-denied');};
+const str=(v,max=100)=>typeof v==='string'&&v.trim().length&&v.length<=max&&!/[<>]/.test(v)?v.trim():fail('ข้อมูลไม่ถูกต้อง','invalid-argument');
+const call=fn=>fn;
+const now=()=>serverTimestamp();
+exports.registerRider=call(async r=>{const id=uid(r);if(r.auth.token.firebase?.sign_in_provider==='anonymous')fail('ใช้บัญชีอีเมลของไรเดอร์');const ref=db.doc(`rtc_riders/${id}`);await db.runTransaction(async t=>{const snap=await t.get(ref);if(snap.exists)return;t.create(ref,{name:str(r.data.name,80),phone:str(r.data.phone,25),vehicle:str(r.data.vehicle,80),approved:false,online:false,availability:'offline',activeOrderId:null,lastSeen:now(),createdAt:now()});});return {ok:true};});
+exports.approveRider=call(async r=>{staff(r);await db.doc(`rtc_riders/${str(r.data.uid)}`).update({approved:r.data.approved===true,online:false,availability:'offline'});return {ok:true};});
+exports.presence=call(async r=>{const id=uid(r),isShop=r.data.role==='shop';if(isShop)staff(r);const ref=db.doc(`${isShop?'rtc_staff':'rtc_riders'}/${id}`);await db.runTransaction(async t=>{const snap=await t.get(ref),d=snap.data();if(!isShop&&!d)fail('กรุณาสมัครเป็นไรเดอร์');if(!isShop&&!d.approved)fail('รอร้านอนุมัติบัญชี');const online=r.data.online===true;const patch={online,lastSeen:now()};if(isShop)patch.name='ร้าน Terra Bite';else patch.availability=d.activeOrderId?'busy':(online?'available':'offline');t.set(ref,patch,{merge:true});});return {ok:true};});
+exports.assignRider=call(async r=>{staff(r);const orderId=str(r.data.orderId),riderId=str(r.data.riderId);const or=db.doc(`orders/${orderId}`),rr=db.doc(`rtc_riders/${riderId}`),jr=db.doc(`rtc_jobs/${orderId}`);await db.runTransaction(async t=>{const [os,rs,js]=await Promise.all([t.get(or),t.get(rr),t.get(jr)]);const o=os.data(),rider=rs.data(),j=js.data();if(!o||o.type!=='delivery'||o.status!=='รอไรเดอร์มารับ')fail('ออเดอร์ยังไม่พร้อมมอบหมาย');if(j&&!['rejected','delivered'].includes(j.stage))fail('ออเดอร์นี้มีไรเดอร์แล้ว');if(!isAvailable(rider,Date.now()))fail('ไรเดอร์ไม่ว่างหรือออฟไลน์ กรุณาเลือกใหม่');t.set(jr,{orderId,riderUid:riderId,customerUid:o.customerUid||null,customer:o.customer||'',phone:o.phone||'',address:o.address||'',location:o.location||null,items:o.items||[],total:o.total||0,paymentMethod:o.paymentMethod||'',stage:'assigned',createdAt:now(),updatedAt:now()});t.update(rr,{activeOrderId:orderId,availability:'busy'});t.update(or,{riderUid:riderId,riderName:rider.name,riderPhone:rider.phone,riderStage:'assigned',riderLocation:FieldValue.delete(),riderAssignedAt:now()});});return {ok:true};});
+exports.riderAction=call(async r=>{const id=uid(r),orderId=str(r.data.orderId),stage=str(r.data.stage);const jr=db.doc(`rtc_jobs/${orderId}`),or=db.doc(`orders/${orderId}`),rr=db.doc(`rtc_riders/${id}`);await db.runTransaction(async t=>{const [js,os,rs]=await Promise.all([t.get(jr),t.get(or),t.get(rr)]);const j=js.data(),o=os.data(),rider=rs.data();if(!j||j.riderUid!==id||o?.riderUid!==id||!rider?.approved||rider.activeOrderId!==orderId)fail('ไม่มีสิทธิ์ในงานนี้','permission-denied');if(o.status!==orderStatus(j.stage)||!canTransition(j.stage,stage))fail('สถานะงานเปลี่ยนแล้ว กรุณาตรวจสอบอีกครั้ง');t.update(jr,{stage,updatedAt:now()});const patch={status:orderStatus(stage),riderStage:stage,riderUpdatedAt:now()};if(stage==='delivered'){patch.riderLocation=FieldValue.delete();patch.deliveredAt=now();patch.completed_at=now();}if(stage==='rejected'){patch.riderUid=null;patch.riderName='';patch.riderPhone='';patch.riderLocation=FieldValue.delete();}t.update(or,patch);if(['delivered','rejected'].includes(stage))t.update(rr,{activeOrderId:null,lastSeen:now(),availability:rider.online?'available':'offline'});});return {ok:true};});
+exports.riderLocation=call(async r=>{const id=uid(r),orderId=str(r.data.orderId),{lat,lng,accuracy}=r.data;if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)fail('พิกัดไม่ถูกต้อง');await db.runTransaction(async t=>{const jr=db.doc(`rtc_jobs/${orderId}`),or=db.doc(`orders/${orderId}`);const [js,os]=await Promise.all([t.get(jr),t.get(or)]);const j=js.data(),o=os.data();if(j?.riderUid!==id||o?.riderUid!==id||o.status!==orderStatus(j.stage)||!['accepted','picked_up'].includes(j.stage))fail('แชร์ตำแหน่งได้เฉพาะงานที่กำลังส่ง','permission-denied');if(Date.now()-(o.riderLocation?.updatedAt?.toMillis?.()||0)<4000)return;const loc={lat,lng,accuracy:Number.isFinite(accuracy)?accuracy:null,updatedAt:now()};t.update(or,{riderLocation:loc});});return {ok:true};});
+exports.iceConfig=call(async r=>{uid(r);return {iceServers:[{urls:'stun:stun.l.google.com:19302'}]};});
+exports.createVoiceCall=call(async r=>{const caller=uid(r),orderId=str(r.data.orderId),target=str(r.data.target),offer=r.data.offer;if(offer?.type!=='offer'||typeof offer.sdp!=='string'||offer.sdp.length>100000)fail('ข้อมูลสายไม่ถูกต้อง');const os=await db.doc(`orders/${orderId}`).get(),o=os.data();if(!o||o.type!=='delivery'||['เสร็จสิ้น','ยกเลิก'].includes(o.status))fail('ออเดอร์นี้ไม่สามารถโทรได้');const isShop=r.auth.token.terraStaff===true;if(!isShop&&caller!==o.customerUid&&caller!==o.riderUid)fail('ไม่มีสิทธิ์โทรในออเดอร์นี้','permission-denied');if((caller===o.riderUid||target==='rider')&&!['accepted','picked_up'].includes(o.riderStage))fail('ต้องรอให้ไรเดอร์รับงานก่อน');
+ let callee;if(target==='rider')callee=o.riderUid;else if(target==='customer'){if(!isShop&&caller!==o.riderUid)fail('ไม่มีสิทธิ์','permission-denied');callee=o.customerUid;}else if(target==='shop'){const snaps=await db.collection('rtc_staff').where('online','==',true).get();callee=snaps.docs.find(d=>d.id!==caller&&Date.now()-(d.data().lastSeen?.toMillis()||0)<135000)?.id;}else fail('ปลายทางไม่ถูกต้อง');if(!callee||callee===caller)fail('ปลายทางยังไม่พร้อมรับสาย หรือออเดอร์เก่าไม่มีบัญชีผู้รับ');const ref=db.collection('rtc_calls').doc();
+ await setDoc(ref.raw,{orderId,caller,callee,callerRole:role,participants:[caller,callee],offer,status:'ringing',createdAt:now(),expiresAt:Timestamp.fromMillis(Date.now()+60000)});
+ return {callId:ref.id};});
+exports.answerVoiceCall=call(async r=>{
+ const id=uid(r),ref=db.doc('rtc_calls/'+str(r.data.callId)),answer=r.data.answer;
+ await db.runTransaction(async t=>{
+ const c=(await t.get(ref)).data();
+ if(!c||c.callee!==id||c.status!=='ringing'||c.expiresAt.toMillis()<Date.now())fail('สายสิ้นสุดแล้ว');
+ t.update(ref,{answer,answerSession:str(r.data.sessionId,80),status:'active',answeredAt:now(),expiresAt:Timestamp.fromMillis(Date.now()+120000)});
+ });return {ok:true};});
+async function endCall(callId,id,reason){
+ const ref=db.doc('rtc_calls/'+callId);
+ await db.runTransaction(async t=>{const c=(await t.get(ref)).data();
+ if(!c?.participants.includes(id)||!['ringing','active'].includes(c.status))return;
+ if(reason==='declined'&&(c.callee!==id||c.status!=='ringing'))return;
+ t.update(ref,{status:reason,endedAt:now(),expiresAt:now()})});
+}
+exports.endVoiceCall=call(async r=>{await endCall(str(r.data.callId),uid(r),r.data.decline?'declined':'ended');return {ok:true};});
+exports.voiceHeartbeat=call(async r=>{
+ const ref=db.doc('rtc_calls/'+str(r.data.callId));
+ await db.runTransaction(async t=>{const c=(await t.get(ref)).data();if(c?.status==='active'&&c.participants.includes(uid(r)))t.update(ref,{expiresAt:Timestamp.fromMillis(Date.now()+120000)})});
+});
+ return async(name,data={})=>{const u=auth.currentUser;if(!u)throw Error('กรุณาเข้าสู่ระบบก่อน');if(!exports[name])throw Error('ไม่พบคำสั่ง');return exports[name]({auth:{uid:u.uid,token:{terraStaff:role==='shop' && (await getDoc(doc(firestore,'rtc_roles',u.uid))).data()?.shop===true,firebase:{sign_in_provider:u.isAnonymous?'anonymous':'password'}}},data});};
+}
+
+
+
+
+
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stageLabel=s=>({assigned:'รอไรเดอร์รับงาน',accepted:'ไรเดอร์กำลังไปรับอาหาร',picked_up:'กำลังจัดส่ง',delivered:'ส่งสำเร็จ',rejected:'ไรเดอร์ปฏิเสธงาน'})[s]||'รอมอบหมาย';
+function initConnect(config,role){
+ const name='terra-connect-'+role,app=getApps().find(a=>a.name===name)||initializeApp(config,name);
+ const auth=getAuth(app),db=getFirestore(app);
+ const rpc=createFreeAPI(db,auth,role);
+ let user=null,profile=null,online=false,subs=[],incomingUnsub=null,firstAuth,authReady=new Promise(r=>firstAuth=r),active=null,ringContext=null,ringTimer=null,heartbeatBusy=false,anonymousPromise=null;
+ const css=document.createElement('style');css.textContent=`.tc-overlay{position:fixed;inset:0;z-index:550;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:16px}.tc-overlay[hidden],.tc-hidden{display:none!important}.tc-panel{background:white;color:#172b25;border-radius:24px;padding:24px;width:min(430px,100%);max-height:90dvh;overflow:auto;font:15px/1.6 sans-serif;box-shadow:0 20px 60px #0003}.tc-panel h2{font-weight:800;font-size:23px;margin:0 0 12px}.tc-panel p{white-space:pre-wrap;overflow-wrap:anywhere}.tc-panel input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:5px 0;box-sizing:border-box}.tc-btn{background:#047857;color:white;border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer}.tc-btn:disabled{opacity:.5;cursor:wait}.tc-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tc-sub{background:#e2e8f0;color:#1e293b}.tc-danger{background:#be123c}.tc-status{font-size:13px;color:#475569;margin:10px 0}.tc-entry{position:fixed;bottom:12px;left:12px;z-index:450;box-shadow:0 3px 15px #0003}.tc-callorder{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tc-callorder button{font-size:12px;padding:9px 12px}.tc-rider{border:1px solid #cbd5e1;padding:12px;border-radius:12px;margin:8px 0}`;document.head.append(css);
+ const root=document.createElement('div');root.innerHTML=`<button class="tc-btn tc-entry" id="tc-entry">${role==='customer'?'เปิดรับสายผ่านเว็บ':'บัญชี / รับสายผ่านเว็บ'}</button>
+ <div class="tc-overlay" id="tc-account" hidden><section class="tc-panel"><h2>${role==='rider'?'Terra Rider':role==='shop'?'บัญชีร้านค้า':'การโทรผ่านเว็บ'}</h2><p class="tc-status" id="tc-auth-status"></p><form id="tc-form"><input id="tc-email" type="email" placeholder="อีเมล" autocomplete="username" required><input id="tc-password" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" minlength="6" required><div class="tc-row"><button class="tc-btn" type="submit">เข้าสู่ระบบ</button><button type="button" class="tc-btn tc-sub" id="tc-reset">ลืมรหัสผ่าน</button></div><div id="tc-register-fields" ${role==='rider'?'':'hidden'}><input id="tc-name" placeholder="ชื่อไรเดอร์" maxlength="80"><input id="tc-phone" type="tel" placeholder="เบอร์ติดต่อ" maxlength="25"><input id="tc-vehicle" placeholder="ทะเบียนรถ / ประเภทรถ" maxlength="80"><button type="button" class="tc-btn tc-sub" id="tc-register">สมัครไรเดอร์</button></div></form><div class="tc-row"><button class="tc-btn" id="tc-online">เปิดรับงานและสาย</button><button class="tc-btn tc-sub" id="tc-logout">ออกจากระบบ</button><button class="tc-btn tc-sub" id="tc-close-account">ปิด</button></div><p class="tc-status">เปิดหน้านี้ไว้เพื่อรับสาย และอนุญาตไมโครโฟนเมื่อต้องการสนทนา</p></section></div>
+ <div class="tc-overlay" id="tc-call" hidden><section class="tc-panel"><h2 id="tc-call-title">การโทรผ่านเว็บ</h2><p id="tc-call-status" role="status" aria-live="polite"></p><p class="tc-status" id="tc-call-time"></p><div class="tc-row"><button id="tc-answer" class="tc-btn">รับสาย</button><button id="tc-unmute-audio" class="tc-btn tc-sub" hidden>แตะเพื่อฟังเสียง</button><button id="tc-mute" class="tc-btn tc-sub">ปิดไมค์</button><button id="tc-hangup" class="tc-btn tc-danger">วางสาย</button></div><audio id="tc-remote" autoplay playsinline></audio></section></div>`;document.body.append(root);
+ const el=id=>root.querySelector('#'+id);const message=m=>{el('tc-auth-status').textContent=m;};
+ function notify(){window.dispatchEvent(new CustomEvent('terra-connect-change',{detail:{role,user,profile,online}}));}
+ async function ensureUser(){await authReady;if(!auth.currentUser){if(role!=='customer')throw Error('กรุณาเข้าสู่ระบบก่อน');anonymousPromise ||= signInAnonymously(auth).finally(()=>{anonymousPromise=null;});await anonymousPromise;}return auth.currentUser;}
+ const labelRole={shop:'ร้านค้า',customer:'ลูกค้า',rider:'ไรเดอร์'};
+ const orderCode=id=>window.formatOrderID(id);
+ const enable=document.createElement('button');
+ enable.id='connect-enable';enable.textContent='เปิดใช้งานเสียงและการโทร'+(role==='rider'?' • GPS':'');
+ const hud=document.createElement('div');hud.id='connect-hud';hud.setAttribute('role','status');
+ document.body.append(enable,hud);
+ let toastTimer,readyLine='กำลังตรวจสอบสายเข้า',readyAudio=false,readyMic=false,gpsLine='',listening=false;
+ function toast(t){hud.textContent=t;hud.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>hud.hidden=true,5200)}
+ hud.hidden=true;
+ function health(){
+   enable.classList.toggle('ok',listening&&readyAudio&&readyMic);
+   enable.textContent=!listening?'เปิดใช้งาน • '+readyLine:!readyAudio||!readyMic?'เปิดใช้งานเสียงและการโทร'+(role==='rider'?' • GPS':''):'● พร้อมรับสาย';
+   enable.title=[readyLine,readyAudio?'เสียงพร้อม':'แตะเปิดเสียง',readyMic?'ไมค์พร้อม':'ตรวจไมค์',gpsLine].filter(Boolean).join(' • ');
+ }
+ async function activate(){
+   unlockSound();enable.disabled=true;
+   const audioOk=ringContext?.resume().catch(()=>{});
+   const mic=navigator.mediaDevices?.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());readyMic=true}).catch(()=>readyMic=false);
+   if(role==='rider'&&navigator.geolocation)navigator.geolocation.getCurrentPosition(()=>{gpsLine='GPS พร้อม';health();window.dispatchEvent(new Event('terra-gps-enabled'))},()=>{gpsLine='โปรดอนุญาตตำแหน่ง';health();toast(gpsLine)},{timeout:12000});
+   try{
+    await audioOk;readyAudio=ringContext?.state==='running';
+    if(readyAudio&&!active)tone(false);
+    await mic;
+    const me=await ensureUser();if(!listening)listen(me);
+    if(role==='shop'&&!online)await setOnline(true);
+    health();toast(enable.title);
+   }catch(e){toast(e.message);if(!user)el('tc-account').hidden=false}finally{enable.disabled=false}
+ }
+ enable.onclick=activate;
+ const call=el('tc-call');
+ call.querySelector('section').insertAdjacentHTML('afterbegin','<div class="voice-icon">☎</div><div id="tc-order"></div>');
+ el('tc-remote').setAttribute('playsinline','');
+ el('tc-hangup').insertAdjacentHTML('beforebegin','<button class="tc-btn" id="tc-route">ลำโพง / หูฟัง</button>');
+ el('tc-route').onclick=async()=>{
+  const dev=navigator.mediaDevices,out=el('tc-remote');
+  try{
+   if(!out.setSinkId)throw Error('เลือกหูฟังหรือลำโพงจากเมนูเสียงของอุปกรณ์นี้');
+   if(dev.selectAudioOutput){const d=await dev.selectAudioOutput();await out.setSinkId(d.deviceId);toast(d.label||'เปลี่ยนทางออกเสียงแล้ว');return}
+   const devices=(await dev.enumerateDevices()).filter(d=>d.kind==='audiooutput'&&d.deviceId);
+   if(devices.length<2)throw Error('เลือกอุปกรณ์เสียงจากระบบปฏิบัติการ');
+   const d=devices[(devices.findIndex(d=>d.deviceId===(out.sinkId||'default'))+1)%devices.length];
+   await out.setSinkId(d.deviceId);toast(d.label||'สลับเสียงแล้ว');
+  }catch(e){toast(e.message)}
+ };
+ let nodes=[];
+ function unlockSound(){try{ringContext||=new (window.AudioContext||window.webkitAudioContext)();ringContext.resume().then(()=>{readyAudio=ringContext.state==='running';health()}).catch(()=>{})}catch{}}
+ function stopRing(){clearInterval(ringTimer);ringTimer=null;for(const o of nodes){try{o.stop()}catch{}}nodes=[];call.classList.remove('ringing')}
+ function tone(outgoing){
+  if(ringContext?.state!=='running')return;
+  const ctx=ringContext;
+  for(const delay of outgoing?[0]:[0,.32,.64]){
+    for(const hz of outgoing?[440,480]:[660,880]){
+      const t=ctx.currentTime+delay,d=outgoing?1.1:.24,o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.085,t+.02);g.gain.linearRampToValueAtTime(.07,t+d-.04);g.gain.linearRampToValueAtTime(0,t+d);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d);nodes.push(o);
+      o.onended=()=>{nodes=nodes.filter(x=>x!==o);o.disconnect();g.disconnect()};
+    }
+  }
+ }
+ window.addEventListener('terra-job-alert',()=>{if(!active)tone(false)});function startRing(outgoing=false){stopRing();call.classList.add('ringing');unlockSound();const tick=()=>{tone(outgoing);if(!outgoing)navigator.vibrate?.([180,100,180])};tick();ringTimer=setInterval(tick,outgoing?3800:2400)}
+ let retryListen;
+ function listen(u){
+  clearTimeout(retryListen);incomingUnsub?.();if(!u||u.uid!==auth.currentUser?.uid)return;
+  const inbox=query(collection(db,'rtc_calls'),where('callee','==',u.uid),where('status','==','ringing'));
+  incomingUnsub=onSnapshot(inbox,{includeMetadataChanges:true},snap=>{
+   if(user?.uid!==u.uid)return;
+   listening=!snap.metadata.fromCache;readyLine=listening?'รับสายได้':'กำลังเชื่อมต่อ';health();
+   const hint=document.getElementById('rtc-error');if(hint&&listening)hint.textContent='';
+   for(const d of snap.docs){
+    const c=d.data();if(snap.metadata.fromCache||c.expiresAt?.toMillis()<Date.now()||active?.id===d.id)continue;
+    if(active){rpc('endVoiceCall',{callId:d.id,decline:true}).catch(()=>{});continue}
+    incoming(d.id,c);
+    runTransaction(db,async tx=>{const ref=doc(db,'rtc_calls',d.id),v=(await tx.get(ref)).data();if(v?.status==='ringing'&&!v.receivedAt)tx.update(ref,{receivedAt:serverTimestamp()})}).catch(e=>toast('ยืนยันสายเข้าไม่ได้ '+e.code));
+   }
+  },e=>{listening=false;readyLine='รับสายไม่ได้ '+e.code;health();const hint=document.getElementById('rtc-error');if(hint)hint.textContent=readyLine;
+    retryListen=setTimeout(()=>listen(u),30000)});
+ }
+ window.addEventListener('online',()=>{if(user)listen(user)});
+ document.addEventListener('click',unlockSound,{once:true});
+ el('tc-entry').onclick=async()=>{unlockSound();el('tc-account').hidden=false;if(role==='customer')try{await ensureUser();message('พร้อมรับสายเมื่อเปิดหน้านี้ไว้');}catch(e){message(e.message);}};
+ el('tc-close-account').onclick=()=>el('tc-account').hidden=true;
+ el('tc-form').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,el('tc-email').value.trim(),el('tc-password').value);el('tc-password').value='';}catch(e){message(e.message);}};
+ el('tc-register').onclick=async()=>{const data={name:el('tc-name').value.trim(),phone:el('tc-phone').value.trim(),vehicle:el('tc-vehicle').value.trim()};if(!data.name||!data.phone||!data.vehicle)return message('กรุณากรอกชื่อ เบอร์โทร และข้อมูลรถให้ครบ');try{if(!auth.currentUser)await createUserWithEmailAndPassword(auth,el('tc-email').value.trim(),el('tc-password').value);await rpc('registerRider',data);message('สมัครแล้ว รอร้านอนุมัติบัญชี');el('tc-password').value='';}catch(e){message(e.message);}};
+ el('tc-reset').onclick=async()=>{try{await sendPasswordResetEmail(auth,el('tc-email').value.trim());message('ส่งอีเมลตั้งรหัสผ่านใหม่แล้ว');}catch(e){message(e.message);}};
+ async function setOnline(value){await ensureUser();if(role==='customer')return;await rpc('presence',{role,online:value});online=value;el('tc-online').textContent=online?'ปิดรับงาน / ออฟไลน์':'เปิดรับงานและสาย';notify();}
+ el('tc-online').onclick=()=>setOnline(!online).catch(e=>message(e.message));
+ el('tc-logout').onclick=async()=>{try{if(profile?.activeOrderId)return message('กรุณาจบงานก่อนออกจากระบบ');await hangup();if(online)await setOnline(false);await signOut(auth);}catch(e){message(e.message);}};
+ onAuthStateChanged(auth,async u=>{subs.forEach(f=>f());subs=[];incomingUnsub?.();incomingUnsub=null;user=u;listening=false;health();online=false;profile=null;firstAuth();el('tc-form').hidden=role==='customer'||!!u;el('tc-logout').hidden=!u||role==='customer';el('tc-online').hidden=role==='customer'||!u;message(u?'เข้าสู่ระบบแล้ว':'กรุณาเข้าสู่ระบบ');notify();if(!u){if(active)cleanup(active);closeChat?.();return;}
+  if(role!=='customer'){subs.push(onSnapshot(doc(db,role==='shop'?'rtc_staff':'rtc_riders',u.uid),s=>{profile=s.data()||null;message(role==='rider'?(profile?profile.approved?'บัญชีอนุมัติแล้ว • '+(online?'ออนไลน์':'ออฟไลน์'):'รอร้านอนุมัติ':'กรอกข้อมูลเพื่อสมัครไรเดอร์'):'บัญชีร้านค้า • กดเปิดรับสาย');if(role==='rider'){
+ el('tc-form').hidden=!!profile;online=!!(profile?.approved&&profile?.online);
+ el('tc-online').textContent=online?'ปิดรับงาน':'เปิดรับงาน';
+ }notify();},e=>message(e.message)));}
+  listen(u);
+ });
+ setInterval(async()=>{if(!online||!user||heartbeatBusy||document.hidden)return;heartbeatBusy=true;try{await rpc('presence',{role,online:true});}catch(e){message(e.message);}finally{heartbeatBusy=false;}},60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&online)rpc('presence',{role,online:true}).catch(e=>message(e.message));});
+ function status(text){el('tc-call-status').textContent=text;}
+ function showCall(inbound){
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ 
+ el('tc-order').textContent=orderCode(active.orderId);
+ el('tc-mute').setAttribute('aria-pressed','false');
+ el('tc-hangup').textContent=inbound?'ปฏิเสธ':'วางสาย';
+ el('tc-route').hidden=inbound;
+ el('tc-call-title').textContent='การโทรผ่านเว็บ';el('tc-call').hidden=false;el('tc-answer').hidden=!inbound;el('tc-mute').hidden=inbound;el('tc-unmute-audio').hidden=true;el('tc-mute').textContent='ปิดไมค์';el('tc-call-time').textContent='';}
+ function fresh(){const s={sessionId:crypto.randomUUID(),id:null,pc:null,stream:null,unsubs:[],timers:[],pendingIce:[],remoteIce:[],seen:new Set(),cancelled:false,started:null,applying:false,remoteChain:Promise.resolve()};active=s;return s;}
+ function cleanup(s){if(!s||s.cancelled)return;s.cancelled=true;stopRing();s.unsubs.forEach(f=>f());s.timers.forEach(clearInterval);s.pc?.close();s.stream?.getTracks().forEach(t=>t.stop());el('tc-remote').pause();el('tc-remote').srcObject=null;if(active===s)active=null;el('tc-call').hidden=true;}
+ async function hangup(decline=false){const s=active;if(!s)return;cleanup(s);if(s.id)try{await rpc('endVoiceCall',{callId:s.id,decline});}catch(e){message('วางสายบนเครื่องแล้ว แต่แจ้งปลายทางไม่สำเร็จ: '+e.message);}}
+ el('tc-hangup').onclick=()=>hangup(!!active&&!active.pc);
+ el('tc-mute').onclick=()=>{if(!active?.stream)return;const tracks=active.stream.getAudioTracks(),mute=tracks[0]?.enabled;tracks.forEach(t=>t.enabled=!mute);el('tc-mute').setAttribute('aria-pressed',String(mute));el('tc-mute').textContent=mute?'เปิดไมค์':'ปิดไมค์';};
+ async function playRemote(){try{await el('tc-remote').play();el('tc-unmute-audio').hidden=true;}catch{el('tc-unmute-audio').hidden=false;}}
+ el('tc-unmute-audio').onclick=playRemote;
+ async function prepare(s){if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error('การโทรต้องเปิดเว็บไซต์ผ่าน HTTPS และใช้เบราว์เซอร์ที่รองรับไมโครโฟน');const cfg=await rpc('iceConfig');
+ if(window.terraIceProvider){
+   try{const servers=await window.terraIceProvider();if(Array.isArray(servers)&&servers.length)cfg.iceServers.push(...servers)}catch(err){console.warn('TURN',err.message)}
+ }
+ if(s.cancelled)return;const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false});if(s.cancelled){stream.getTracks().forEach(t=>t.stop());return;}s.stream=stream;s.pc=new RTCPeerConnection({iceServers:cfg.iceServers,iceCandidatePoolSize:2});stream.getTracks().forEach(t=>s.pc.addTrack(t,stream));s.pc.ontrack=e=>{el('tc-remote').srcObject=e.streams[0]||new MediaStream([e.track]);playRemote();};s.pc.onicecandidate=e=>{if(e.candidate){if(s.id)sendIce(s,e.candidate.toJSON());else s.pendingIce.push(e.candidate.toJSON());}};s.pc.onconnectionstatechange=()=>{if(s.cancelled)return;const st=s.pc.connectionState;if(st==='connected'){s.started||=Date.now();stopRing();status('เชื่อมต่อแล้ว • สนทนาได้');}else if(st==='failed'){status('เครือข่ายนี้อาจไม่รองรับการโทรฟรีแบบเชื่อมต่อตรง กรุณาใช้แชตในออเดอร์');s.timers.push(setTimeout(()=>{if(active===s)hangup();},5000));}else if(st==='disconnected')status('สัญญาณขาดหาย กำลังรอเชื่อมต่อกลับ…');};}
+ async function sendIce(s,candidate){if(s.cancelled)return;try{await addDoc(collection(db,'rtc_calls',s.id,'candidates'),{uid:user.uid,candidate});}catch(e){if(!s.cancelled)status('ส่งข้อมูลเชื่อมต่อเสียงไม่สำเร็จ: '+e.message);}}
+ function queueRemote(s,candidate){s.remoteChain=s.remoteChain.then(async()=>{if(s.cancelled)return;if(!s.pc?.remoteDescription){s.remoteIce.push(candidate);return;}await s.pc.addIceCandidate(candidate);}).catch(e=>{if(!s.cancelled)console.warn('ICE',e);});}
+ async function flushRemote(s){await s.remoteChain;const list=s.remoteIce.splice(0);for(const c of list){if(s.cancelled)return;await s.pc.addIceCandidate(c);}}
+ function watch(s){
+s.unsubs.push(onSnapshot(doc(db,'orders',s.orderId),snap=>{
+  if(s.cancelled||!snap.exists())return;
+  const o=snap.data();
+  if(['เสร็จสิ้น','ยกเลิก'].includes(o.status)||(role==='rider'&&(!['accepted','picked_up'].includes(o.riderStage)||o.riderUid!==user.uid)))hangup();
+},()=>{}));s.pendingIce.splice(0).forEach(c=>sendIce(s,c));s.unsubs.push(onSnapshot(collection(db,'rtc_calls',s.id,'candidates'),snap=>{for(const d of snap.docs){if(s.seen.has(d.id))continue;s.seen.add(d.id);if(d.data().uid!==user.uid)queueRemote(s,d.data().candidate);}},e=>status('อ่านข้อมูลเสียงไม่ได้: '+e.message)));
+ s.unsubs.push(onSnapshot(doc(db,'rtc_calls',s.id),async snap=>{const c=snap.data();if(s.cancelled)return;if(!c||['ended','declined','missed'].includes(c.status)){const reason=c?.status==='declined'?'ปลายทางปฏิเสธสาย':c?.status==='missed'?'ไม่มีผู้รับสาย':'สายสิ้นสุดแล้ว';cleanup(s);toast(reason);message(reason);return;}if(c.status==='ringing'&&c.receivedAt&&!s.inbound&&!s.didRing){s.didRing=true;startRing(true);status('ปลายทางได้รับสายเรียกเข้าแล้ว…')}
+ if(c.status==='active')stopRing();
+ if(c.status==='active'&&c.callee===user.uid&&c.answerSession!==s.sessionId){cleanup(s);message('รับสายจากอุปกรณ์อื่นแล้ว');return;}if(!s.inbound&&c.answer&&s.pc&&s.pc.signalingState==='have-local-offer'&&!s.applying){s.applying=true;try{await s.pc.setRemoteDescription(c.answer);await flushRemote(s);if(!s.started)status('กำลังเชื่อมต่อเสียง…');}catch(e){status(e.message);}finally{s.applying=false;}}},e=>{cleanup(s);toast('อ่านสายไม่ได้ • '+e.code);}));
+ let ping=false;s.timers.push(setInterval(async()=>{if(s.cancelled||ping)return;ping=true;try{await rpc('voiceHeartbeat',{callId:s.id});}catch{}finally{ping=false;}},20000));s.timers.push(setInterval(()=>{if(s.started){const n=Math.floor((Date.now()-s.started)/1000);el('tc-call-time').textContent=[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')}},1000));s.timers.push(setTimeout(()=>{if(active===s&&!s.started){toast(s.didRing?'ไม่มีผู้รับสาย':'ปลายทางไม่ตอบรับหรือเชื่อมต่อไม่ได้');hangup();}},60000));}
+ async function startCall(orderId,target){if(active){el('tc-call').hidden=false;return;}unlockSound();try{await ensureUser();}catch(e){el('tc-account').hidden=false;message(e.message);return;}if(active)return;
+ const s=fresh();s.orderId=orderId;showCall(false);el('tc-call-title').textContent=labelRole[target];status('กำลังขอใช้ไมโครโฟนและเชื่อมต่อ…');try{await prepare(s);if(s.cancelled)return;const offer=await s.pc.createOffer();if(s.cancelled)return;await s.pc.setLocalDescription(offer);if(s.cancelled)return;const result=await rpc('createVoiceCall',{orderId,target,offer:{type:offer.type,sdp:offer.sdp}});s.id=result.callId;if(s.cancelled){await rpc('endVoiceCall',{callId:s.id});return;}watch(s);status('กำลังส่งคำขอโทร…');}catch(e){cleanup(s);el('tc-account').hidden=false;message('โทรไม่สำเร็จ: '+e.message);}}
+ function incoming(id,c){const s=fresh();s.id=id;s.orderId=c.orderId;s.inbound=true;s.offer=c.offer;showCall(true);el('tc-call-title').textContent='สายเข้า • '+(labelRole[c.callerRole]||'ผู้ติดต่อ');status('มีสายเข้าจากคู่สนทนาในออเดอร์นี้');startRing();watch(s);el('tc-answer').onclick=async()=>{el('tc-answer').disabled=true;unlockSound();stopRing();try{await prepare(s);if(s.cancelled)return;await s.pc.setRemoteDescription(s.offer);await flushRemote(s);const a=await s.pc.createAnswer();await s.pc.setLocalDescription(a);if(s.cancelled)return;await rpc('answerVoiceCall',{callId:id,sessionId:s.sessionId,answer:{type:a.type,sdp:a.sdp}});if(s.cancelled)return;el('tc-answer').hidden=true;el('tc-route').hidden=false;el('tc-hangup').textContent='วางสาย';el('tc-mute').hidden=false;if(!s.started)status('กำลังเชื่อมต่อเสียง…');}catch(e){if(s.cancelled)return;await hangup(true);el('tc-account').hidden=false;message(e.message);}finally{el('tc-answer').disabled=false;}};}
+ window.addEventListener('pagehide',()=>{const s=active;if(s){if(s.id)rpc('endVoiceCall',{callId:s.id}).catch(()=>{});cleanup(s);}if(online&&role==='shop')rpc('presence',{role,online:false}).catch(()=>{});});
+ const requireStaff=()=>new Promise(resolve=>{let stop=onAuthStateChanged(auth,async u=>{if(!u){el('tc-account').hidden=false;return;}try{const access=await getDoc(doc(db,'rtc_roles',u.uid));if(access.exists()&&access.data().shop===true){stop();resolve(u);}else{message('บัญชีนี้ยังไม่มีสิทธิ์ร้านค้า ให้เจ้าของร้านเพิ่ม UID ใน rtc_roles ก่อน');el('tc-account').hidden=false;}}catch(e){message('ตรวจสิทธิ์ร้านค้าไม่สำเร็จ: '+e.message);el('tc-account').hidden=false;}});});
+ const api={db,auth,rpc,ensureUser,requireStaff,setOnline,startCall,get user(){return user;},get profile(){return profile;},get online(){return online;},openAccount(){el('tc-account').hidden=false;},onJobs(callback){return onSnapshot(query(collection(db,'rtc_jobs'),where('riderUid','==',user.uid)),s=>callback(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{message(e.message);const n=document.getElementById('notice');if(n)n.textContent='โหลดงานไม่ได้ • '+e.code;});},onRiders(callback){return onSnapshot(collection(db,'rtc_riders'),s=>callback(s.docs.map(d=>({id:d.id,...d.data()}))),e=>message(e.message));}};
+
+ let closeChat=null;
+ window.terraChat=async orderId=>{
+  try{
+ await ensureUser();
+ if(role==='rider'){
+ const j=(await getDoc(doc(db,'rtc_jobs',orderId))).data();
+ if(j?.riderUid!==user.uid||!['accepted','picked_up'].includes(j.stage))return toast('แชตได้หลังรับงานเท่านั้น');
+ }
+ }catch(e){toast(e.message);return}
+  closeChat?.();
+  const overlay=document.createElement('div');overlay.className='tc-overlay thread';
+  overlay.innerHTML=`<section class="conversation"><div class="thread-head"><b class="chat-icon">T</b><div><strong>แชต • ${escapeHTML(orderCode(orderId))}</strong><small>ลูกค้า · ร้านค้า · ไรเดอร์</small></div><button aria-label="ปิด">✕</button></div><div class="thread-log" role="log"></div><small class="thread-warn"></small><form><textarea rows="1" maxlength="1600" placeholder="ส่งข้อความ…" required></textarea><button aria-label="ส่งข้อความ">➤</button></form></section>`;
+  document.body.append(overlay);
+  const list=overlay.querySelector('.thread-log'),input=overlay.querySelector('textarea'),form=overlay.querySelector('form'),err=overlay.querySelector('.thread-warn');
+  const messages=collection(db,'rtc_chat',orderId,'messages');
+  let first=true;
+  const unsub=onSnapshot(query(messages,orderBy('createdAt','desc'),limit(80)),snap=>{
+   const bottom=first||list.scrollHeight-list.scrollTop-list.clientHeight<90;
+   const fresh=snap.docChanges().some(x=>x.type==='added'&&x.doc.data().sender!==user.uid);
+   if(!first&&fresh&&!active)tone(false);
+   first=false;list.replaceChildren();
+   for(const row of [...snap.docs].reverse()){
+    const m=row.data(),mine=m.sender===user.uid,b=document.createElement('div'),meta=document.createElement('small'),msg=document.createElement('div');
+    b.className='bubble'+(mine?' mine':'');meta.textContent=(mine?'คุณ':labelRole[m.role]||'คู่สนทนา')+' · '+(m.createdAt?.toDate()?.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})||'กำลังส่ง');
+    msg.textContent=m.text;b.append(meta,msg);list.append(b);
+   }
+   if(!snap.size)list.textContent='เริ่มสนทนาเกี่ยวกับออเดอร์นี้';
+   if(bottom)list.scrollTop=list.scrollHeight;
+  },e=>err.textContent='อ่านแชตไม่ได้ • '+e.code);
+  closeChat=()=>{unsub();overlay.remove();closeChat=null};
+  overlay.querySelector('.thread-head button').onclick=closeChat;
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
+  form.onsubmit=async e=>{
+   e.preventDefault();const text=input.value.trim();if(!text)return;
+   input.value='';input.focus();err.textContent='';list.scrollTop=list.scrollHeight;
+   try{await addDoc(messages,{text,role,sender:user.uid,createdAt:serverTimestamp()})}
+   catch(ex){if(!input.value)input.value=text;err.textContent='ส่งไม่ได้ • '+ex.code}
+  };
+ };
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&!listening)listen(user)});
+ if(role==='customer')document.getElementById('connect-enable').style.backgroundColor='#be123c';
+if(role==='customer')document.getElementById('connect-enable').style.color='white';
+window.terraConnect=api;window.terraCall=(id,target)=>startCall(id,target);return api;
+}
+
+
+
+const firebaseConfig = {
+            apiKey: "AIzaSyAsgcKhn0V1lYjF754aypxZv5C-PmHCvno",
+            authDomain: "mobile-first-5543c.firebaseapp.com",
+            projectId: "mobile-first-5543c",
+            storageBucket: "mobile-first-5543c.firebasestorage.app",
+            messagingSenderId: "375984636440",
+            appId: "1:375984636440:web:685692699c3320e201f96d"
+        };
+
+window.formatOrderID = (id) => {
+            if (!id) return 'AD00000';
+            if (id.startsWith('AD')) return id;
+            let hash = 0;
+            for (let i = 0; i < id.length; i++) {
+                hash = ((hash << 5) - hash) + id.charCodeAt(i);
+                hash |= 0; 
+            }
+            return 'AD' + String(Math.abs(hash) % 100000).padStart(5, '0');
+        };
+const esc=escapeHTML;
+const api=initConnect(firebaseConfig,'rider'),$=id=>document.getElementById(id);let jobs=[],history=false,unsub=null,observedUid=null,watchId=null,gpsWanted=false,lastSent=0,sending=false;
+window.terraRiderReady=true;document.getElementById('notice').textContent='';$('account').onclick=()=>api.openAccount();$('online').onclick=async()=>{try{await api.setOnline(!api.online);}catch(e){$('notice').textContent=e.message;api.openAccount();}};
+$('active-tab').onclick=()=>{history=false;render();};$('history-tab').onclick=()=>{history=true;render();};
+let shopLocation=null;getDoc(doc(api.db,'settings','delivery')).then(s=>{shopLocation=s.data();render();}).catch(()=>{});
+function current(){return jobs.find(j=>['accepted','picked_up'].includes(j.stage));}
+function stopGPS(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;}
+function syncGPS(){if(!gpsWanted||!current()){stopGPS();return;}if(watchId!==null)return;if(!navigator.geolocation){$('gps-state').textContent='อุปกรณ์ไม่รองรับตำแหน่ง';return;}const trackingId=current().id;watchId=navigator.geolocation.watchPosition(async p=>{const job=current();if(!gpsWanted||!job||job.id!==trackingId||sending||Date.now()-lastSent<10000)return;sending=true;try{await api.rpc('riderLocation',{orderId:job.id,lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy});if(!gpsWanted||current()?.id!==trackingId)return;lastSent=Date.now();$('gps-state').textContent='ส่งพิกัดล่าสุด '+new Date().toLocaleTimeString('th-TH')+' • คลาดเคลื่อนประมาณ '+Math.round(p.coords.accuracy)+' ม.';}catch(e){$('gps-state').textContent=e.message;}finally{sending=false;}},e=>{if(trackingId!==current()?.id)return;$('gps-state').textContent='ส่งตำแหน่งไม่ได้: '+e.message;if(e.code===1){stopGPS();gpsWanted=false;$('gps').textContent='ลองเปิด GPS อีกครั้ง'}},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});}
+$('gps').hidden=true;
+ $('gps').onclick=()=>{if(!current())return;gpsWanted=!gpsWanted;sessionStorage.setItem('gps-off:'+current().id,gpsWanted?'0':'1');$('gps').textContent=gpsWanted?'หยุดแชร์ตำแหน่ง':'เปิดแชร์ตำแหน่ง';syncGPS();if(!gpsWanted)$('gps-state').textContent='หยุดแชร์ตำแหน่งแล้ว';if(gpsWanted&&!current())$('gps-state').textContent='พร้อมแชร์เมื่อรับงานแล้ว';};
+window.addEventListener('terra-connect-change',()=>{$('rider-name').textContent=api.profile?.name||'ยินดีต้อนรับไรเดอร์';$('online-label').textContent=!api.user?'ยังไม่ได้เข้าสู่ระบบ':!api.profile?.approved?'รอร้านอนุมัติ':api.profile?.activeOrderId?'มีงานที่ได้รับมอบหมาย':api.online?'ออนไลน์พร้อมรับงาน':'ออฟไลน์';$('online-dot').classList.toggle('on',api.online);$('online').textContent=api.online?'ปิดรับงาน':'เปิดรับงาน';if(api.user&&api.profile?.approved&&api.online&&!api.profile.activeOrderId&&Date.now()-(api.profile.lastSeen?.toMillis?.()||Date.now())>60000&&!window.restoring){window.restoring=true;api.setOnline(true).catch(e=>$('notice').textContent=e.message).finally(()=>window.restoring=false)}
+ if(observedUid!==api.user?.uid){unsub?.();stopGPS();$('gps').hidden=true;gpsWanted=false;observedUid=api.user?.uid||null;jobs=[];if(observedUid)unsub=api.onJobs(rows=>{const old=current()?.id;
+ if(rows.some(x=>x.stage==='assigned'&&!jobs.some(y=>y.id===x.id&&y.stage==='assigned'))){
+   history=false;$('notice').textContent='มีงานใหม่ • กดรับงานเพื่อเริ่มแชร์พิกัดและเปิดการติดต่อ';
+   window.dispatchEvent(new Event('terra-job-alert'));
+ }
+ jobs=rows;
+ if(old && old!==current()?.id){
+   stopGPS();gpsWanted=false;lastSent=0;
+   $('gps').textContent='เปิดแชร์ตำแหน่ง';
+   $('gps-state').textContent='สิ้นสุดการแชร์ตำแหน่งของงานก่อนหน้า';
+ }
+ const now=current();
+ if(now&&old!==now.id){
+   gpsWanted=sessionStorage.getItem('gps-off:'+now.id)!=='1';
+   $('gps').textContent=gpsWanted?'หยุดแชร์ตำแหน่ง':'เปิดแชร์ตำแหน่ง';
+   $('gps-state').textContent=gpsWanted?'กำลังขอตำแหน่ง…':'หยุดแชร์แล้ว';
+ }
+ $('gps').hidden=!now;
+ render();syncGPS();});render();}});
+function orderCodeRider(id){return window.formatOrderID(id)}
+function render(){
+ const today=new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok'});
+ const done=jobs.filter(x=>x.stage==='delivered'&&x.updatedAt?.toDate?.().toLocaleDateString('en-GB',{timeZone:'Asia/Bangkok'})===today);
+ $('waiting').textContent=jobs.filter(x=>!['delivered','rejected'].includes(x.stage)).length;
+ $('doneCount').textContent=done.length;
+ $('collected').textContent='฿'+done.reduce((n,j)=>n+(j.paymentMethod==='cod'?Number(j.total):0),0).toLocaleString('th-TH');
+ const list=jobs.filter(j=>history?['delivered','rejected'].includes(j.stage):!['delivered','rejected'].includes(j.stage)).sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));$('active-tab').classList.toggle('selected',!history);$('history-tab').classList.toggle('selected',history);$('jobs').className='';$('jobs').innerHTML=list.length?list.map(j=>`<article class="job"><div class="row"><span class="tag">${stageLabel(j.stage)}</span><span class="muted">#${esc(orderCodeRider(j.id))}</span></div><div class="steps">${['assigned','accepted','picked_up','delivered'].map((stage,k)=>`<i class="${k<=['assigned','accepted','picked_up','delivered'].indexOf(j.stage)?'done':''}"></i>`).join('')}</div>${j.stage==='assigned'?'<small class="muted">โทรและแชตได้เมื่อรับงานแล้ว</small>':''}<h2>${esc(j.customer)}</h2><p>${esc(j.address)}</p>
+ ${!history && ['accepted','picked_up'].includes(j.stage) && j.phone ? `<a class="action secondary" href="tel:${String(j.phone).replace(/[^+0-9]/g,'')}">โทรศัพท์ • ${esc(j.phone)}</a>` : ''}
+ ${!history && ['accepted','picked_up'].includes(j.stage) ? '<p class="muted">เปิดหน้านี้ไว้ระหว่างส่งอาหารเพื่ออัปเดตตำแหน่ง</p>' : ''}<div class="row"><div class="muted">${j.paymentMethod==='cod'?'เก็บเงินปลายทาง':'ตรวจสอบการชำระเงินกับร้าน'}</div><div class="money">฿${Number(j.total).toFixed(2)}</div></div><details class="line"><summary>รายการอาหาร ${j.items?.length||0} รายการ</summary>${(j.items||[]).map(i=>`<p><strong>${esc(i.qty)} × ${esc(i.name)}</strong><br>${esc(i.options||'')} ${esc(i.note||'')}</p>`).join('')}</details><div class="line row">${['assigned','accepted'].includes(j.stage)&&Number.isFinite(Number(shopLocation?.lat))&&Number.isFinite(Number(shopLocation?.lng))?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(shopLocation.lat)},${Number(shopLocation.lng)}">นำทางไปรับอาหารที่ร้าน ↗</a>`:''}${j.location?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(j.location.lat)},${Number(j.location.lng)}">นำทางไปหาลูกค้า ↗</a>`:''}${['accepted','picked_up'].includes(j.stage)?`<button class="action secondary" data-chat="${esc(j.id)}">แชตในออเดอร์</button><button class="action secondary" data-call="shop" data-id="${esc(j.id)}">โทรหาร้าน</button><button class="action secondary" data-call="customer" data-id="${esc(j.id)}">โทรหาลูกค้า</button>`:''}</div><div class="line row">${j.stage==='assigned'?`<button class="action" data-stage="accepted" data-id="${esc(j.id)}">รับงาน</button><button class="action danger" data-stage="rejected" data-id="${esc(j.id)}">ปฏิเสธงาน</button>`:j.stage==='accepted'?`<button class="action" data-stage="picked_up" data-id="${esc(j.id)}">รับอาหารแล้ว • เริ่มจัดส่ง</button>`:j.stage==='picked_up'?`<button class="action" data-stage="delivered" data-id="${esc(j.id)}">ส่งถึงลูกค้าแล้ว</button>`:`<span class="muted">${stageLabel(j.stage)}</span>`}</div></article>`).join(''):'<div class="empty">'+(history?'ยังไม่มีประวัติงาน':'ยังไม่มีงานที่ได้รับมอบหมาย')+'</div>';
+ $('jobs').querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>window.terraChat(b.dataset.chat));
+ $('jobs').querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>api.startCall(b.dataset.id,b.dataset.call));$('jobs').querySelectorAll('[data-stage]').forEach(b=>b.onclick=async()=>{const stage=b.dataset.stage,j=jobs.find(j=>j.id===b.dataset.id);if(stage==='delivered'&&!confirm(j?.paymentMethod==='cod'?'ยืนยันส่งอาหารและรับเงินปลายทางครบแล้ว?':'ยืนยันส่งอาหารถึงลูกค้าเรียบร้อยแล้ว?'))return;if(stage==='rejected'&&!confirm('ปฏิเสธงานนี้และคืนงานให้ร้าน?'))return;if(stage==='accepted')sessionStorage.removeItem('gps-off:'+b.dataset.id);
+ b.disabled=true;try{await api.rpc('riderAction',{orderId:b.dataset.id,stage});$('notice').textContent='อัปเดตสถานะให้ร้านและลูกค้าแล้ว';}catch(e){$('notice').textContent=e.message;}finally{b.disabled=false;}});
+}
+window.addEventListener('terra-gps-enabled',()=>{if(current()&&sessionStorage.getItem('gps-off:'+current().id)!=='1'){gpsWanted=true;$('gps').textContent='หยุดแชร์ตำแหน่ง';syncGPS()}});
+window.addEventListener('pageshow',()=>{syncGPS();if(api.online)api.setOnline(true).catch(e=>$('notice').textContent=e.message)});
+window.addEventListener('pagehide',stopGPS);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncGPS();});
+</script></body></html>
